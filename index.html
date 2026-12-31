@@ -444,7 +444,7 @@ const tarda=z=>{const n=z[1].length,b=z[3].bo;return b==1?.4+n/27:b==2?.7:b==3?.
 const teclea=(z,u)=>{const b=z[3].bo;if(b==3)barra(bor.slice(0,Math.ceil(bor.length*(1-Math.max(0,u*1.15-.15)))));else if(b==1||!b&&suyo(z))barra(z[1].slice(0,Math.floor(z[1].length*Math.min(1,u*1.12))))};
 const llega=()=>{mOk=true;const z=L[i],b=z[3].bo;if(b)barra(b==3?'':bor);else{barra('');const g=globo(z,!calm),e=$('cm2').lastChild;if(suyo(z)||!e)$('cm2').append(g);else e.replaceWith(g)}$('cn').classList.add('si')};
 /* ---- cámara: general, medio y cercano. La altura de los ojos no se mueve */
-let zo=1,zv=0;const plano=()=>{const q=on&&!rep&&L[i][3].q,a=W/H>1.05;return q=='l'?(a?.84:.88):q=='c'?(a?1.27:1.17):1};
+let zo=1,zv=0;const plano=()=>{const q=on&&!rep&&L[i][3].q,a=W/H>1.05;const z=on&&!rep&&L[i][3].z||0,l=lay0(),x=l.xs.length>1?l.xs[l.xs.length-1]-l.xs[0]:0,tope=(W-12)/((x+2*CARA)*l.k*1.03);return q=='l'?(a?.84:.88):Math.max(1,Math.min(tope,1+z*(a?.075:.07)))};
 /* ---- fondo vivo: hojas que se mecen, nubes que pasan y luces que titilan */
 const EXTE=/^(jardin|plaza|calle|invernadero|tercergrupo|patio|guayabo|aster|huertos|techo)/,NOCH=/(noche|-n|patiotarde|auto|casamax$|cuarto$)/;
 const programa=(g,fs)=>{const s=(y,c)=>{const o=g.createShader(y);g.shaderSource(o,c);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(o));return o},Q=g.createProgram();g.attachShader(Q,s(g.VERTEX_SHADER,'attribute vec2 a;varying vec2 p;void main(){p=a;gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,0,1);}'));g.attachShader(Q,s(g.FRAGMENT_SHADER,'precision highp float;varying vec2 p;'+fs));g.linkProgram(Q);g.useProgram(Q);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.bindAttribLocation(Q,0,'a');g.linkProgram(Q);g.useProgram(Q);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);return n=>g.getUniformLocation(Q,n)};
@@ -697,13 +697,13 @@ addEventListener('keydown',e=>{if(e.key=='Escape'){for(const[a,b]of[['pr2','qn']
 
 /* composición: de uno a cuatro personajes, siempre completos en pantalla */
 let kk=0;
-let kb=0,kbv=0,tb=0,tbv=0,pan=0,panv=0,cor=0,corv=0,cora=0,est=-99,hab='';
+const CARA=185;let kb=0,kbv=0,tb=0,tbv=0,pan=0,panv=0,cor=0,corv=0,cora=0,est=-99,hab='';
 /* la composición cambia despacio y a la vez en tamaño y altura; el acercamiento gira sobre los ojos */
-function lay(){const l=lay0();if(!kb||calm||rep)return l;const Z=zo*(1+zm*.045),y=l.wide?235:262;return{wide:l.wide,k:kb*Z,top:tb+y*kb*(1-Z),xs:l.xs}}
+function lay(){const l=lay0();if(!kb||calm||rep)return l;const Z=zo*(1+zm*.03),y=l.wide?235:262,top=tb+y*kb*(1-Z);return{wide:l.wide,k:kb*Z,top:l.wide?Math.max(top,H*.035):top,xs:l.xs}}
 function encuadra(dt){const l=lay0();if(!kb||calm||rep){kb=l.k;tb=l.top;kbv=tbv=0}else{[kb,kbv]=muelle(kb,kbv,l.k,3.4,dt);[tb,tbv]=muelle(tb,tbv,l.top,3.4,dt)}
- const o=on&&!rep?L[i][3]:{},q=o.su&&o.q=='c'?stage.indexOf(o.su):-1;[pan,panv]=muelle(pan,panv,q>=0&&stage.length>1?l.xs[q]*.3:0,1.25,dt);[cor,corv]=muelle(cor,corv,cora,1.5,dt);const w=on?L[i][0]:'';if(w)hab=w}
-function lay0(){const n=stage.length||2,wide=W/H>1.05,gap=(wide?[0,0,670,500,410]:[0,0,560,400,325])[n],low=rep?$('rp').offsetHeight+20:0;
- const xs=[];let x=0;stage.forEach((k,q)=>{const g=C[k].pose[1]=='3',dir=G[k].f*(C[k].fl?-1:1);if(q){const p=stage[q-1],pg=C[p].pose[1]=='3'&&G[p].f*(C[p].fl?-1:1)>0;x+=gap+((g&&dir<0)||pg?(wide?90:40):0)}xs.push(x)});
+ const o=on&&!rep?L[i][3]:{},q=o.su&&o.z?stage.indexOf(o.su):-1;let pt=0;if(q>=0&&stage.length>1){const m=Math.max(0,W/2/(l.k*plano()*1.03)-Math.max(...l.xs.map(Math.abs))-CARA);pt=Math.max(-m,Math.min(m,l.xs[q]*.24))}[pan,panv]=muelle(pan,panv,pt,1,dt);[cor,corv]=muelle(cor,corv,cora,1.5,dt);const w=on?L[i][0]:'';if(w)hab=w}
+function lay0(){const n=stage.length||2,wide=W/H>1.05,low=rep?$('rp').offsetHeight+20:0;let gap=(wide?[0,0,670,500,410]:[0,0,560,400,325])[n];
+ if(n==2&&!rep&&on)gap*=1-.055*(L[i][3].z||0);const xs=[];let x=0;stage.forEach((k,q)=>{const g=C[k].pose[1]=='3',dir=G[k].f*(C[k].fl?-1:1);if(q){const p=stage[q-1],pg=C[p].pose[1]=='3'&&G[p].f*(C[p].fl?-1:1)>0;x+=gap+((g&&dir<0)||pg?(wide?90:40):0)}xs.push(x)});
  const ed=(k,s)=>k&&C[k].pose[1]=='3'&&G[k].f*(C[k].fl?-1:1)==s?170:0,el=ed(stage[0],-1),er=ed(stage[n-1],1);const span=x+el+er+(wide?660:560),k=Math.min(W/span,wide?H/960:(H-150)/1330);
  const top=wide?H*.055+Math.max(0,(H/960-k)*110):Math.max(H*.11,H-(rep?low+440*k*1.6:64+1330*k));
  return{wide,k,top:rep&&wide?H*.1:top,xs:xs.map(z=>z-x/2+(el-er)/2)}}
@@ -756,10 +756,10 @@ const pecho=k=>{const q=pos[k];return q&&[q[0]+512*q[2],Math.min(q[1]+(G[k].h+56
 const cam={x:.5,y:.4,a:0,i:0},cc=$('ct').getContext('2d');
 function drawCG(t,dt){const el=$('cg');if(!cgn&&!el.classList.contains('si')&&cam.off)return;cam.off=!cgn;const M=CG[cgs];if(!M)return;
  const wide=W/H>1.05,w=on?L[i][0]:'',f=w&&M[2][w],f2=on&&(f||M[2][hab]),ps=Object.values(M[2]),x0=Math.min(...ps.map(p=>p[0])),x1=Math.max(...ps.map(p=>p[0])),mx=(x0+x1)/2,todo=vi>=0,bh=vi>=0?$('vi').offsetHeight+30:$('box').offsetHeight+40;el.classList.toggle('alto',!wide);
- const e=now()-cgt,z=calm?1.02:1.075-.055*(1-Math.pow(1-Math.min(1,e/11),3)),s0=(wide?(todo?Math.min(W/1536,(H-bh)/1024):Math.max(W/1536,H/1024)*z):Math.min(W*1.42,Math.max(W,W/(x1-x0+.36)))/1536*z);cam.s=cam.i&&cam.s?cam.s+(s0-cam.s)*Math.min(1,dt*1.5):s0;const s=cam.s,iw=1536*s,ih=1024*s;
- const tx=wide?.5+((f2?f2[0]:.5)-.5)*.2:mx;const ty=M[4]&&!w&&!todo?M[4]:.12;cam.v=cam.i&&cam.v!=null?cam.v+(ty-cam.v)*Math.min(1,dt*1.3):ty;if(cam.i)[cam.x,cam.xv]=muelle(cam.x,cam.xv||0,tx,1.1,dt);else{cam.x=tx;cam.xv=0}cam.i=1;
+ const e=now()-cgt,z=calm?1.02:1.075-.055*(1-Math.pow(1-Math.min(1,e/11),3)),s0=(wide?(todo?Math.min(W/1536,(H-bh)/1024):Math.max(W/1536,H/1024)*z):Math.min(W/(x1-x0+.24),Math.min(W*1.42,Math.max(W,W/(x1-x0+.36)))*z*(1+(on&&L[i][3].z||0)*.035))/1536);cam.s=cam.i&&cam.s?cam.s+(s0-cam.s)*Math.min(1,dt*1.5):s0;const s=cam.s,iw=1536*s,ih=1024*s;
+ const su=on&&M[2][L[i][3].su],tx=wide?.5+((su?su[0]:.5)-.5)*.16:mx;const ty=M[4]&&!w&&!todo?M[4]:.12;cam.v=cam.i&&cam.v!=null?cam.v+(ty-cam.v)*Math.min(1,dt*1.3):ty;if(cam.i)[cam.x,cam.xv]=muelle(cam.x,cam.xv||0,tx,1.1,dt);else{cam.x=tx;cam.xv=0}cam.i=1;
  const X=iw<=W?(W-iw)/2:Math.min(0,Math.max(W-iw,W/2-cam.x*iw)),Y=wide?(ih<H?0:(H-ih)*cam.v):Math.max(64,(H-150-ih)*.42);$('cw').style.transform=$('cm').style.transform=`translate(${X}px,${Y}px) scale(${s})`;if(PF&&(cgn||t-cgt<99))PF.dibuja(t);
- cc.setTransform(dpr,0,0,dpr,0,0);cc.clearRect(0,0,W,H);const ta=f&&ps.length>1?1:0;cam.a+=(ta-cam.a)*Math.min(1,dt*1.7);if(f){cam.fx=cam.fx==null||cam.a<.05?f[0]:cam.fx+(f[0]-cam.fx)*Math.min(1,dt*2.2);cam.fy=cam.fy==null||cam.a<.05?f[1]:cam.fy+(f[1]-cam.fy)*Math.min(1,dt*2.2)}
+ cc.setTransform(dpr,0,0,dpr,0,0);cc.clearRect(0,0,W,H);const ta=0;cam.a+=(ta-cam.a)*Math.min(1,dt*1.7);if(f){cam.fx=cam.fx==null||cam.a<.05?f[0]:cam.fx+(f[0]-cam.fx)*Math.min(1,dt*2.2);cam.fy=cam.fy==null||cam.a<.05?f[1]:cam.fy+(f[1]-cam.fy)*Math.min(1,dt*2.2)}
  if(cam.a>.02){const gx=X+cam.fx*iw,gy=Y+(cam.fy+.1)*ih,g=cc.createRadialGradient(gx,gy,ih*.2,gx,gy,ih*.62);g.addColorStop(0,'#0c141f00');g.addColorStop(1,'#0c141f');cc.globalAlpha=cam.a*.2;cc.fillStyle=g;cc.fillRect(X,Y,iw,ih);cc.globalAlpha=1}
  if(hil&&hil.cg&&M[3]){const[a,b,c,q]=M[3];hebra(cc,[X+a[0]*iw,Y+a[1]*ih],[X+b[0]*iw,Y+b[1]*ih],c,q*s*1.25,now()-Math.max(hil.t,cgt+.6),hil.loop)}}
 /* retrato animado de quien habla durante una CG */
@@ -788,7 +788,7 @@ let draw=null;
  const paint=(p,e,b,m)=>{const s=e+b+m;if(s==p.s||!p.at)return false;p.s=s;const x=p.x,col=EX.indexOf(e)*p.cw,put=(row,q)=>x.drawImage(p.at,col,p.ys[row],q[2],q[3],q[0],q[1],q[2],q[3]);x.save();x.globalCompositeOperation='source-atop';put(0,p.R.f);if(b)put(b,p.R.e);if(m)put(m+2,p.R.m);x.restore();return true};
  let clk=0;const need=n=>{const p=P[n];if(!p||!p.ok)return null;p.u=++clk;if(!p.c){const liv=Object.values(P).filter(q=>q&&q.c&&q!=p);if(liv.length>8){const o=liv.sort((a,b)=>a.u-b.u)[0];if(o.t)g.deleteTexture(o.t);o.c.width=o.c.height=0;o.c=o.t=null;o.s=''}p.c=document.createElement('canvas');p.c.width=1024;p.c.height=1536;p.x=p.c.getContext('2d');p.x.drawImage(p.img,0,0);p.s='';if(g){mkT(p)}}return p};
  const g=$('gl').getContext('webgl',{premultipliedAlpha:true});
- const step=(k,t,dt)=>{const c=C[k],w=on?L[i][0]:'',yo=(w||hab)==k,otro=w&&w!=k&&stage.length>1&&stage.includes(w)&&stage.includes(k);c.b+=((otro?(stage.length>2?.87:.94):1)-c.b)*Math.min(1,dt*2.6);c.h=(c.h||0)+((yo&&stage.length>1&&!calm?1:0)-(c.h||0))*Math.min(1,dt*2.4);
+ const step=(k,t,dt)=>{const c=C[k],w=on?L[i][0]:'',yo=(w||hab)==k,otro=w&&w!=k&&stage.length>1&&stage.includes(w)&&stage.includes(k);c.b+=((otro?(stage.length>2?.93:.975):1)-c.b)*Math.min(1,dt*2.6);c.h=(c.h||0)+((yo&&stage.length>1&&!calm?1:0)-(c.h||0))*Math.min(1,dt*2.4);
   if(stage.includes(k)){if(t>=(c.en||0))c.a=Math.min(1,c.a+(calm?1:dt/.34))}else c.a=Math.max(0,c.a-(calm?1:c.sal=='anda'?0:c.sal?dt/.9:dt/.45));if(c.mix<1){c.mix=Math.min(1,c.mix+dt/.3);if(c.mix==1)c.old=null}};
  const order=()=>{const w=rep?sel:on?L[i][0]:'';return Object.keys(C).filter(k=>C[k].a>.01||stage.includes(k)).sort((a,b)=>(a==w)-(b==w)||(G[b].y-G[a].y))};
  if(!g){const x=$('gl').getContext('2d');draw=(t,dt)=>{x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const l=lay();encuadra(dt);kk=l.k;order().forEach(k=>{step(k,t,dt);const c=C[k],p=need(c.pose),[X,Y,z]=pos[k]=place(k,l,dt);if(!p)return;paint(p,c.ex,blink(c,t),mouth(k,t));x.save();x.globalAlpha=c.a;if(c.fl){x.translate(2*X+1024*z,0);x.scale(-1,1)}x.drawImage(p.c,X,Y,1024*z,1536*z);x.restore()})};return}
