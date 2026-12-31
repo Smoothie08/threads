@@ -304,7 +304,7 @@ const CG={
 '22':['¿Me pasas el pan?','Capítulo X',{m:[.34,.32],v:[.64,.35]}],
 '23':['Me pasó al revés','Capítulo X',{v:[.21,.3],p:[.77,.25]}],
 '24':['Estoy enamorado de ti, Vero','Capítulo XI',{m:[.37,.18],v:[.68,.2]}],
-'25':['Te elegiría a ti','Capítulo XI',{m:[.33,.16],v:[.73,.2]}],
+'25':['Te elegiría a ti','Capítulo XI',{m:[.33,.16],v:[.73,.2]},null,.72],
 '26':['El señor de la campanita','Capítulo XII',{m:[.38,.15],v:[.65,.16]}],
 '27':['El primer beso','Capítulo XII',{m:[.44,.2],v:[.58,.22]}],
 '28':['Dos mujeres y una mesa','Capítulo XII',{m:[.58,.19],v:[.33,.39],a:[.16,.36]}],
@@ -318,7 +318,7 @@ const HC={azul:['#4f8fe0','#a9d2ff'],violeta:['#8d5cc4','#d3b2f5'],dorado:['#e0a
 /* Guion: un archivo por capítulo en guion/NN.js. Cada línea: w quién habla, t texto literal, k tipo (mensaje, nota, recuerdo), p lugar, x encuadre,
    c personajes en escena de izquierda a derecha ("m2-07! triste+lagrima": personaje, pose, vestuario, volteado, cara, efectos), r retrato de quien habla fuera de escena o durante una CG,
    cg ilustración, z verla completa, h hilo [a, b, color, grosor] o 1 para el de la CG, f enfocar el espacio entre los dos, s empieza escena */
-const CAPS=[["I","Los hilos del mundo",155,"cg/01"],["II","Una última oportunidad",214,"cg/03b"],["III","Ningún color",311,"cg/05"],["IV","Sin mirar el reloj",276,"cg/07"],["V","Mi lugar seguro",314,"cg/09"],["VI","Un dolor sin hilo",261,"cg/13"],["VII","Volver a encontrarnos",285,"cg/15"],["VIII","Donde está tu corazón",304,"cg/18"],["IX","¿Solo amigos?",256,"cg/19"],["X","Lo que antes no notaba",249,"cg/21"],["XI","Si pudiera elegir",360,"cg/24"],["XII","El hilo que nadie podía ver",382,"cg/26"],["Epílogo","Cinco segundos",172,"cg/32"]];
+const CAPS=[["I","Los hilos del mundo",155,"cg/01"],["II","Una última oportunidad",214,"cg/03b"],["III","Ningún color",311,"cg/05"],["IV","Sin mirar el reloj",276,"cg/07"],["V","Mi lugar seguro",314,"cg/09"],["VI","Un dolor sin hilo",261,"cg/13"],["VII","Volver a encontrarnos",285,"cg/15"],["VIII","Donde está tu corazón",304,"cg/18"],["IX","¿Solo amigos?",256,"cg/19"],["X","Lo que antes no notaba",249,"cg/21"],["XI","Si pudiera elegir",362,"cg/24"],["XII","El hilo que nadie podía ver",382,"cg/26"],["Epílogo","Cinco segundos",172,"cg/32"]];
 const capn=c=>CAPS[c][0]=='Epílogo'?'Epílogo':'Capítulo '+CAPS[c][0];
 let L=[['','','',{}]],cap=0;const GU={};
 const guion=c=>GU[c]||(GU[c]=new Promise((ok,no)=>{const s=document.createElement('script');s.src='guion/'+String(c+1).padStart(2,'0')+'.js';s.onload=()=>{const g=window.GUION[c+1];GU[c].L=g.l.map(o=>{const sg=[];let n=0;for(const m of o.t.matchAll(/‹([^›]*)›|\*([^*]+)\*|[^‹*]+/g)){const x=m[1]!=null?m[1]:m[2]!=null?m[2]:m[0];sg.push([x,m[1]!=null?'i':m[2]!=null?'em':'',n]);n+=x.length}return[o.w||'',sg.map(z=>z[0]).join(''),o.c||'',o,sg]});ok(GU[c].L)};s.onerror=()=>{delete GU[c];no(new Error('No se pudo cargar el capítulo'))};document.head.append(s)}));
@@ -734,8 +734,8 @@ const cam={x:.5,y:.4,a:0,i:0},cc=$('ct').getContext('2d');
 function drawCG(t,dt){const el=$('cg');if(!cgn&&!el.classList.contains('si')&&cam.off)return;cam.off=!cgn;const M=CG[cgs];if(!M)return;
  const wide=W/H>1.05,w=on?L[i][0]:'',f=w&&M[2][w],ps=Object.values(M[2]),x0=Math.min(...ps.map(p=>p[0])),x1=Math.max(...ps.map(p=>p[0])),mx=(x0+x1)/2,todo=vi>=0,bh=vi>=0?$('vi').offsetHeight+30:$('box').offsetHeight+40;el.classList.toggle('alto',!wide);
  const e=now()-cgt,z=calm?1.02:1.075-.055*(1-Math.pow(1-Math.min(1,e/11),3)),s0=(wide?(todo?Math.min(W/1536,(H-bh)/1024):Math.max(W/1536,H/1024)*z):Math.min(W*1.42,Math.max(W,W/(x1-x0+.36)))/1536*z);cam.s=cam.i&&cam.s?cam.s+(s0-cam.s)*Math.min(1,dt*1.5):s0;const s=cam.s,iw=1536*s,ih=1024*s;
- const tx=wide?.5+((f?f[0]:.5)-.5)*.3:mx,k=cam.i?Math.min(1,dt*1.6):1;cam.i=1;cam.x+=(tx-cam.x)*k;
- const X=iw<=W?(W-iw)/2:Math.min(0,Math.max(W-iw,W/2-cam.x*iw)),Y=wide?(ih<H?0:(H-ih)*.12):Math.max(64,(H-150-ih)*.42);$('cw').style.transform=$('cm').style.transform=`translate(${X}px,${Y}px) scale(${s})`;if(PF&&(cgn||t-cgt<99))PF.dibuja(t);
+ const tx=wide?.5+((f?f[0]:.5)-.5)*.3:mx,k=cam.i?Math.min(1,dt*1.6):1;const ty=M[4]&&!w&&!todo?M[4]:.12;cam.v=cam.i&&cam.v!=null?cam.v+(ty-cam.v)*Math.min(1,dt*1.3):ty;cam.i=1;cam.x+=(tx-cam.x)*k;
+ const X=iw<=W?(W-iw)/2:Math.min(0,Math.max(W-iw,W/2-cam.x*iw)),Y=wide?(ih<H?0:(H-ih)*cam.v):Math.max(64,(H-150-ih)*.42);$('cw').style.transform=$('cm').style.transform=`translate(${X}px,${Y}px) scale(${s})`;if(PF&&(cgn||t-cgt<99))PF.dibuja(t);
  cc.setTransform(dpr,0,0,dpr,0,0);cc.clearRect(0,0,W,H);const ta=f&&ps.length>1?1:0;cam.a+=(ta-cam.a)*Math.min(1,dt*4);if(f){cam.fx=cam.fx==null||cam.a<.05?f[0]:cam.fx+(f[0]-cam.fx)*Math.min(1,dt*5);cam.fy=cam.fy==null||cam.a<.05?f[1]:cam.fy+(f[1]-cam.fy)*Math.min(1,dt*5)}
  if(cam.a>.02){const gx=X+cam.fx*iw,gy=Y+(cam.fy+.1)*ih,g=cc.createRadialGradient(gx,gy,ih*.2,gx,gy,ih*.62);g.addColorStop(0,'#0c141f00');g.addColorStop(1,'#0c141f');cc.globalAlpha=cam.a*.2;cc.fillStyle=g;cc.fillRect(X,Y,iw,ih);cc.globalAlpha=1}
  if(hil&&hil.cg&&M[3]){const[a,b,c,q]=M[3];hebra(cc,[X+a[0]*iw,Y+a[1]*ih],[X+b[0]*iw,Y+b[1]*ih],c,q*s*1.25,now()-Math.max(hil.t,cgt+.6),hil.loop)}}
