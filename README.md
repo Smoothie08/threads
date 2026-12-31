@@ -1,6 +1,6 @@
 # Threads
 
-Novela visual de Roy Rodríguez, en doce capítulos y un epílogo.
+Novela visual de Reymond Rodríguez, basada en una historia real, en doce capítulos y un epílogo.
 
 Leer: https://smoothie08.github.io/threads/
 
